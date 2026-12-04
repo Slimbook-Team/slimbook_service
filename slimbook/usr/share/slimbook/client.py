@@ -744,7 +744,8 @@ class PreferencesDialog(Adw.PreferencesDialog):
         for attr, __ in self._PREFS:
             getattr(self, attr).connect("notify::active", self._on_switch_changed)
 
-        self.connect("closed", self._on_dialog_closed)
+        # "closed" is not emitted when the dialog has no parent window
+        self.connect("unmap", self._on_dialog_closed)
 
     def _on_switch_changed(self, row, _param):
         self._changes = True
