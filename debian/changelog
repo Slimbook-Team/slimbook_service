@@ -1,3 +1,11 @@
+slimbook (1.0.17) resolute; urgency=medium
+
+  * Merged PR#60 and PR#61
+  * Improves (or fixes) power profile consistency
+  * Fixes bug with preferences window no longer opening
+
+ -- Slimbook <dev@slimbook.es>  Fri, 18 Dec 2026 11:58:51 +0100
+
 slimbook (1.0.16) resolute; urgency=medium
 
   * Fixes #55: Preferences window greyed out from menu
