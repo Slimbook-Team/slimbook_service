@@ -149,7 +149,8 @@ PARAMS = {
             'notifications' : True,
             'trackpad-lock' : True,
             'power-profile' : True,
-            'ac-notifications' : True
+            'ac-notifications' : True,
+            'lock-indicators' : False
             }
 
 POWER_PROFILE_POWER_SAVER = "power-saver"

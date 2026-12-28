@@ -71,6 +71,14 @@ _OSD_PROFILE_MAP = {
     0x0900: "performance",
 }
 
+# status icon name suffix for each Caps Lock / Num Lock state
+_LOCK_KEYS_ICON_SUFFIX = {
+    0: "-lock",
+    common.SLB_LOCK_CAPS: "-lock-c",
+    common.SLB_LOCK_NUM: "-lock-n",
+    common.SLB_LOCK_CAPS | common.SLB_LOCK_NUM: "-lock-cn",
+}
+
 def _maybe_show_osd(code):
     profile_name = _OSD_PROFILE_MAP.get(code)
     if not profile_name:
@@ -100,7 +108,7 @@ logging.basicConfig(
 zmq_context = zmq.Context()
 
 
-def update_server_settings(settings):
+def update_server_settings(settings, on_status=None):
     def _send():
         logging.info("Updating server settings...")
         ctx = zmq.Context()
@@ -112,8 +120,10 @@ def update_server_settings(settings):
         data = {"cmd": common.CMD_LOAD_SETTINGS, "settings": settings}
         try:
             sock.send_json(data)
-            sock.recv()
+            status = sock.recv_json()
             logging.info("update_server_settings: OK")
+            if on_status:
+                GLib.idle_add(on_status, status)
         except zmq.Again:
             logging.warning("update_server_settings: service not available")
         except Exception as e:
@@ -239,6 +249,13 @@ class ServiceIndicator(GObject.Object):
         while self.poller.poll(timeout=50):
             data = self.socket.recv_json()
             code = data.get("code")
+
+            if isinstance(code, int) and (code & 0xfff0) == common.SLB_EVENT_LOCK_KEYS:
+                self.lock_keys = code & (common.SLB_LOCK_CAPS | common.SLB_LOCK_NUM)
+                if self.lock_indicators:
+                    self.update_icons()
+                continue
+
             event = common.SLB_EVENT_DATA.get(code)
             # avoid crashing on unhandled event codes
             if event is None:
@@ -395,7 +412,8 @@ class ServiceIndicator(GObject.Object):
             sni.CATEGORY_HARDWARE,
         )
         self.indicator.set_title("Slimbook Client Notifications")
-        self.indicator.set_attention_icon(self.attention_icon)
+        self.lock_keys = None
+        self.update_icons()
 
         self.running = True
         self._refresh_menu()
@@ -404,6 +422,21 @@ class ServiceIndicator(GObject.Object):
             self.indicator.set_status(sni.STATUS_ACTIVE)
         else:
             self.indicator.set_status(sni.STATUS_PASSIVE)
+
+    def update_icons(self):
+        """Set the tray icons and the tooltip. They show the Caps Lock /
+        Num Lock state if the indication is enabled."""
+        suffix = tooltip = ""
+
+        if self.lock_indicators and self.lock_keys is not None:
+            suffix = _LOCK_KEYS_ICON_SUFFIX[self.lock_keys]
+            caps = _("on") if self.lock_keys & common.SLB_LOCK_CAPS else _("off")
+            num = _("on") if self.lock_keys & common.SLB_LOCK_NUM else _("off")
+            tooltip = _("Caps Lock: {0}, Num Lock: {1}").format(caps, num)
+
+        self.indicator.set_attention_icon(self.attention_icon + suffix)
+        self.indicator.set_icon(self.active_icon + suffix)
+        self.indicator.set_tooltip(tooltip)
 
     def _refresh_menu(self):
         """Rebuild and push the tray menu to the SNI indicator."""
@@ -477,6 +510,7 @@ class ServiceIndicator(GObject.Object):
         self.attention_icon = common.STATUS_ICON[self.theme + "-attention"]
         self.show = configuration.get("show")
         self.notifications_enabled = configuration.get("notifications")
+        self.lock_indicators = configuration.get("lock-indicators")
 
         # push settings to server
         settings = {}
@@ -486,7 +520,12 @@ class ServiceIndicator(GObject.Object):
             if value is not None:
                 settings[key] = value
 
-        update_server_settings(settings)
+        update_server_settings(settings, self.on_server_status)
+
+    def on_server_status(self, status):
+        # None: the service does not watch the keyboard on this model
+        self.lock_keys = status.get(common.STATUS_LOCK_KEYS)
+        self.update_icons()
 
     def on_preferences_item(self, *args):
         self.show_preferences()
@@ -549,13 +588,13 @@ class ServiceIndicator(GObject.Object):
         self._prefs_sensitive = True
         self._refresh_menu()
         self.read_preferences()
-        self.indicator.set_attention_icon(self.attention_icon)
-        self.indicator.set_icon(self.active_icon)
+        self.update_icons()
 
     def show_preferences(self):
         self._prefs_sensitive = False
         self._refresh_menu()
         preferences_dialog = PreferencesDialog()
+        preferences_dialog.switch7.set_visible(self.lock_keys is not None)
         preferences_dialog.connect("preferences-close", self.on_preferences_close)
         preferences_dialog.present(None)
 
@@ -711,6 +750,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         ("switch4", lambda: _("Trackpad Lock")),
         ("switch5", lambda: _("Set Power Profile")),
         ("switch6", lambda: _("AC Notifications")),
+        ("switch7", lambda: _("Caps/Num Lock Indicator")),
     ]
 
     def __init__(self):
@@ -774,6 +814,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         self.switch4.set_active(configuration.get("trackpad-lock") == True)
         self.switch5.set_active(configuration.get("power-profile") == True)
         self.switch6.set_active(configuration.get("ac-notifications") == True)
+        self.switch7.set_active(configuration.get("lock-indicators") == True)
 
     def _save_preferences(self):
         configuration = Configuration()
@@ -791,6 +832,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         configuration.set("trackpad-lock", self.switch4.get_active())
         configuration.set("power-profile", self.switch5.get_active())
         configuration.set("ac-notifications", self.switch6.get_active())
+        configuration.set("lock-indicators", self.switch7.get_active())
         configuration.save()
 
         settings = {}

@@ -130,6 +130,22 @@ msgstr "Установить профиль питания"
 msgid "AC Notifications"
 msgstr "Уведомления о зарядке"
 
+#: client.py
+msgid "Caps/Num Lock Indicator"
+msgstr "Индикатор Caps/Num Lock"
+
+#: client.py
+msgid "Caps Lock: {0}, Num Lock: {1}"
+msgstr "Caps Lock: {0}, Num Lock: {1}"
+
+#: client.py
+msgid "on"
+msgstr "вкл"
+
+#: client.py
+msgid "off"
+msgstr "выкл"
+
 #: client.py:688
 msgid "Slimbook Preferences"
 msgstr "Настройки Slimbook"
