@@ -139,6 +139,22 @@ msgstr "Estableix el perfil de rendiment"
 msgid "AC Notifications"
 msgstr "Notificacions AC"
 
+#: client.py
+msgid "Caps/Num Lock Indicator"
+msgstr "Indicador de Bloq Maj/Bloq Num"
+
+#: client.py
+msgid "Caps Lock: {0}, Num Lock: {1}"
+msgstr "Bloq Maj: {0}, Bloq Num: {1}"
+
+#: client.py
+msgid "on"
+msgstr "activat"
+
+#: client.py
+msgid "off"
+msgstr "desactivat"
+
 #: client.py:688
 msgid "Slimbook Preferences"
 msgstr "Paràmetres de Slimbook"

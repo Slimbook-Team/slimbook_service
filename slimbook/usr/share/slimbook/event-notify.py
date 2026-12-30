@@ -65,6 +65,9 @@ settings = {
     common.OPT_AC_NOTIFICATIONS: True
 }
 
+# reply to the client commands; the keyboard worker adds the lock keys state
+status = {}
+
 def set_power_profile(profile):
     #ToDo: refactor this using Dbus instead
     if (settings[common.OPT_POWER_PROFILE]):
@@ -178,7 +181,7 @@ def zmq_worker():
                     settings[k] = keys[k]
                 
         
-        socket_ctl.send_json({})
+        socket_ctl.send_json(status)
     
 def _find_alt_keyboard():
     remapper_names = os.getenv("SLIMBOOK_REMAPPER_NAMES", "keyd").split(",")
@@ -208,6 +211,12 @@ def _find_alt_keyboard():
 
     return None
 
+def get_lock_keys(device):
+    leds = device.leds()
+    caps = common.SLB_LOCK_CAPS if evdev.ecodes.LED_CAPSL in leds else 0
+    num = common.SLB_LOCK_NUM if evdev.ecodes.LED_NUML in leds else 0
+    return caps | num
+
 def keyboard_worker():
     
     device_path = _find_alt_keyboard()
@@ -223,10 +232,16 @@ def keyboard_worker():
             pass
         
     device = evdev.InputDevice(device_path)
+    status[common.STATUS_LOCK_KEYS] = get_lock_keys(device)
     
     state = {}
     
     for event in device.read_loop():
+        if event.type == evdev.ecodes.EV_LED:
+            status[common.STATUS_LOCK_KEYS] = get_lock_keys(device)
+            slb_events.put(common.SLB_EVENT_LOCK_KEYS | status[common.STATUS_LOCK_KEYS])
+            continue
+
         if uses_alt:
             if event.type == evdev.ecodes.EV_KEY and event.value == 1:
                 if event.code == evdev.ecodes.KEY_F16:
@@ -371,6 +386,11 @@ def main():
         now = time.time()
         
         logger.debug("event {0:04X}".format(event))
+        
+        # a lock key can be toggled back and forth quickly, it is never a duplicate
+        if (event & 0xfff0 == common.SLB_EVENT_LOCK_KEYS):
+            send_notify(event)
+            continue
         
         cached = cached_events.get(event)
         

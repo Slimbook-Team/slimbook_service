@@ -70,6 +70,11 @@ SLB_EVENT_ENERGY_SAVER_MODE = 0x0700
 SLB_EVENT_BALANCED_MODE = 0x0800
 SLB_EVENT_PERFORMANCE_MODE = 0x0900
 
+# the low bits carry the new state: SLB_LOCK_CAPS and/or SLB_LOCK_NUM
+SLB_EVENT_LOCK_KEYS = 0x0A00
+SLB_LOCK_CAPS = 0x01
+SLB_LOCK_NUM = 0x02
+
 SLB_EVENT_AC_OFFLINE = 0x1000
 SLB_EVENT_AC_ONLINE = 0x1001
 
@@ -144,7 +149,8 @@ PARAMS = {
             'notifications' : True,
             'trackpad-lock' : True,
             'power-profile' : True,
-            'ac-notifications' : True
+            'ac-notifications' : True,
+            'lock-indicators' : False
             }
 
 POWER_PROFILE_POWER_SAVER = "power-saver"
@@ -180,6 +186,9 @@ OPT_POWER_PROFILE    = "power-profile"
 OPT_AC_NOTIFICATIONS = "ac-notifications"
 
 CMD_LOAD_SETTINGS = "cmd-load"
+
+# reply to a command: service status
+STATUS_LOCK_KEYS = "lock-keys"
 
 QC71_DOUBLE_PROFILE = [slimbook.info.SLB_MODEL_PROX, slimbook.info.SLB_MODEL_EXECUTIVE]
 QC71_TRIPLE_PROFILE = [slimbook.info.SLB_MODEL_TITAN, slimbook.info.SLB_MODEL_HERO, slimbook.info.SLB_MODEL_EVO, slimbook.info.SLB_MODEL_CREATIVE]

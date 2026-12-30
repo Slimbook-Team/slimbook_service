@@ -128,6 +128,22 @@ msgstr ""
 msgid "AC Notifications"
 msgstr ""
 
+#: client.py
+msgid "Caps/Num Lock Indicator"
+msgstr ""
+
+#: client.py
+msgid "Caps Lock: {0}, Num Lock: {1}"
+msgstr ""
+
+#: client.py
+msgid "on"
+msgstr ""
+
+#: client.py
+msgid "off"
+msgstr ""
+
 #: client.py:688
 msgid "Slimbook Preferences"
 msgstr ""

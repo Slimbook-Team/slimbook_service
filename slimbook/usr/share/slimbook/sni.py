@@ -205,6 +205,7 @@ class StatusNotifierItem(dbus.service.Object):
         self._id = app_id
         self._category = category
         self._title = app_id
+        self._tooltip = ""
         self._status = STATUS_ACTIVE
         self._icon_name = icon_name or ""
         self._attention_icon_name = ""
@@ -252,6 +253,10 @@ class StatusNotifierItem(dbus.service.Object):
         self._attention_icon_name = icon_name
         self.NewAttentionIcon()
 
+    def set_tooltip(self, text):
+        self._tooltip = text
+        self.NewToolTip()
+
     def set_status(self, status):
         self._status = status
         self.NewStatus(status)
@@ -288,6 +293,10 @@ class StatusNotifierItem(dbus.service.Object):
     def NewAttentionIcon(self):
         pass
 
+    @dbus.service.signal(_SNI_IFACE)
+    def NewToolTip(self):
+        pass
+
     @dbus.service.signal(_SNI_IFACE, signature="s")
     def NewStatus(self, status):
         pass
@@ -317,7 +326,7 @@ class StatusNotifierItem(dbus.service.Object):
             "AttentionIconPixmap": dbus.Array([], signature="(iiay)"),
             "OverlayIconName":   dbus.String(""),
             "ToolTip":           dbus.Struct(
-                ["", dbus.Array([], signature="(iiay)"), self._title, ""],
+                ["", dbus.Array([], signature="(iiay)"), self._title, self._tooltip],
                 signature=None,
             ),
             "Menu":              dbus.ObjectPath(self._menu_path),

@@ -139,6 +139,22 @@ msgstr "Afitar el perfil de rindimientu"
 msgid "AC Notifications"
 msgstr "Notificaciones AC"
 
+#: client.py
+msgid "Caps/Num Lock Indicator"
+msgstr "Indicador de Caps/Num Lock"
+
+#: client.py
+msgid "Caps Lock: {0}, Num Lock: {1}"
+msgstr "Caps Lock: {0}, Num Lock: {1}"
+
+#: client.py
+msgid "on"
+msgstr "activáu"
+
+#: client.py
+msgid "off"
+msgstr "desactiváu"
+
 #: client.py:688
 msgid "Slimbook Preferences"
 msgstr "Preferencies de Slimbook"
